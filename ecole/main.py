@@ -5,7 +5,7 @@
 Application de gestion d'une école
 """
 
-from business.school import School
+from ecole.business.school import School
 
 
 def main() -> None:
