@@ -103,3 +103,27 @@ def test_course_str_should_return_text_with_teacher_when_teacher_is_assigned():
     # Assert
     expected_result = "Python (2026-04-01 – 2026-06-30),\nenseigné par Mme Martin"
     assert result == expected_result
+
+def test_set_teacher_should_remove_course_from_previous_teacher_when_teacher_changes():
+    # Arrange : un cours avec un premier enseignant déjà affecté
+    course = Course(
+        name="Python",
+        start_date=date(2026, 4, 1),
+        end_date=date(2026, 6, 30)
+    )
+    first_teacher = DummyTeacher(name="Mme Martin")
+    second_teacher = DummyTeacher(name="M. Dupont")
+
+    course.set_teacher(first_teacher)  # type: ignore[arg-type]
+
+    # Vérification intermédiaire : le cours est bien chez le premier enseignant
+    assert course.teacher == first_teacher
+    assert course in first_teacher.courses_teached
+
+    # Act : on change d'enseignant
+    course.set_teacher(second_teacher)
+
+    # Assert : le cours ne doit plus être dans la liste de l'ancien enseignant
+    assert course.teacher == second_teacher
+    assert course not in first_teacher.courses_teached
+    assert course in second_teacher.courses_teached
